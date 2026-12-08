@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Downtown Pizza – Scan & Order</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- QR Scanner library -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- QR Code generator for table codes -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+  <!-- ========== LANDING / QR SCAN ========== -->
+  <div id="page-landing" class="page active">
+    <div class="landing-bg"></div>
+    <header class="topbar">
+      <div class="logo">
+        <span class="logo-icon">🍕</span>
+        <span class="logo-text">Downtown <strong>Pizza</strong></span>
+      </div>
+      <a href="#admin" class="btn-ghost" id="link-admin">Admin Login</a>
+    </header>
+
+    <main class="landing-main">
+      <div class="hero-card">
+        <h2 class="hero-title">Scan Table QR</h2>
+        <p class="hero-sub">Point your camera at the QR code on your table</p>
+
+        <!-- Live Camera Scanner -->
+        <div class="scanner-wrap" id="scanner-wrap">
+          <div id="qr-reader"></div>
+          <div class="scanner-overlay">
+            <div class="scan-frame"></div>
+          </div>
+        </div>
+        <button class="btn-primary full" id="btn-start-scan">📷 Start Camera Scanner</button>
+        <button class="btn-ghost full" id="btn-stop-scan" style="display:none;margin-top:0.5rem">Stop Scanner</button>
+
+        <div class="divider"><span>or enter table number</span></div>
+
+        <div class="table-select">
+          <label for="table-input">Table Number (1–5)</label>
+          <div class="table-row">
+            <input type="number" id="table-input" min="1" max="5" placeholder="1 to 5" />
+            <button class="btn-primary" id="btn-go-table">Go</button>
+          </div>
+        </div>
+
+        <div class="table-grid" id="table-grid"></div>
+
+        <!-- 5 Table QR Codes – print & stick on each table -->
+        <details class="demo-qr-section" open>
+          <summary>📱 5 Table QR Scanners (Print & Place on Tables)</summary>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin:0.5rem 0 1rem">Har table par ye QR code lagao. Customer scan karega → automatically us table par order start ho jayega.</p>
+          <div class="demo-qr-grid" id="demo-qr-grid"></div>
+        </details>
+      </div>
+      <p class="landing-note">Fresh wood-fired pizza • Downtown since 2012 • 5 Tables Ready</p>
+    </main>
+  </div>
+
+  <!-- ========== USER DASHBOARD (before login) ========== -->
+  <div id="page-user-dash" class="page">
+    <header class="topbar">
+      <div class="logo">
+        <span class="logo-icon">🍕</span>
+        <span class="logo-text">Downtown <strong>Pizza</strong></span>
+      </div>
+      <div class="table-badge" id="current-table-badge">Table —</div>
+    </header>
+
+    <main class="dash-main">
+      <section class="welcome-card">
+        <h1>Welcome to your table</h1>
+        <p>Download our app or login to order delicious pizza right from your seat.</p>
+
+        <div class="action-cards">
+          <div class="action-card">
+            <div class="action-icon">📱</div>
+            <h3>Download App</h3>
+            <p>Get the full experience on your phone</p>
+            <div class="store-buttons">
+              <button class="btn-store" id="btn-download-android"><span>▶</span> Google Play</button>
+              <button class="btn-store" id="btn-download-ios">App Store</button>
+            </div>
+          </div>
+
+          <div class="action-card highlight">
+            <div class="action-icon">🔐</div>
+            <h3>Login to Order</h3>
+            <p>Sign in with Google to place your order</p>
+            <button class="btn-google" id="btn-google-login">
+              <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.96-2.184l-2.908-2.258c-.806.54-1.837.86-3.052.86-2.347 0-4.332-1.585-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.348 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.668 5.163 6.653 3.58 9 3.58z"/></svg>
+              Continue with Google
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========== USER ORDER DASHBOARD ========== -->
+  <div id="page-order" class="page">
+    <header class="topbar">
+      <div class="logo">
+        <span class="logo-icon">🍕</span>
+        <span class="logo-text">Downtown <strong>Pizza</strong></span>
+      </div>
+      <div class="user-info">
+        <span class="table-badge" id="order-table-badge">Table —</span>
+        <div class="user-chip" id="user-chip">
+          <img src="" alt="" id="user-avatar" class="avatar" />
+          <span id="user-name">Guest</span>
+        </div>
+        <button class="btn-ghost small" id="btn-logout">Logout</button>
+      </div>
+    </header>
+
+    <main class="order-layout">
+      <section class="menu-section">
+        <div class="section-header">
+          <h2>Our Menu</h2>
+          <div class="category-tabs" id="category-tabs">
+            <button class="tab active" data-cat="all">All</button>
+            <button class="tab" data-cat="pizza">Pizza</button>
+            <button class="tab" data-cat="sides">Sides</button>
+            <button class="tab" data-cat="drinks">Drinks</button>
+          </div>
+        </div>
+        <div class="product-grid" id="product-grid"></div>
+      </section>
+
+      <aside class="cart-panel">
+        <div class="cart-header">
+          <h3>Your Order</h3>
+          <span class="cart-count" id="cart-count">0 items</span>
+        </div>
+        <div class="cart-items" id="cart-items">
+          <p class="cart-empty">No items yet. Add something delicious!</p>
+        </div>
+        <div class="cart-footer">
+          <div class="cart-total-row"><span>Subtotal</span><span id="cart-subtotal">$0.00</span></div>
+          <div class="cart-total-row"><span>Tax (8%)</span><span id="cart-tax">$0.00</span></div>
+          <div class="cart-total-row total"><span>Total</span><span id="cart-total">$0.00</span></div>
+          <div class="table-note">Delivering to <strong id="cart-table-label">Table —</strong></div>
+          <button class="btn-primary full" id="btn-pay" disabled>Pay Now</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ========== PAYMENT MODAL ========== -->
+  <div id="payment-modal" class="modal">
+    <div class="modal-backdrop" id="payment-backdrop"></div>
+    <div class="modal-card payment-card">
+      <button class="modal-close" id="btn-close-payment">×</button>
+      <h2>Secure Payment</h2>
+      <p class="muted">Table <span id="pay-table-label">—</span> • <span id="pay-amount-label">$0.00</span></p>
+
+      <div class="pay-methods">
+        <button class="pay-method active" data-method="card">💳 Card</button>
+        <button class="pay-method" data-method="upi">📱 UPI</button>
+        <button class="pay-method" data-method="cash">💵 Cash</button>
+      </div>
+
+      <!-- Card form -->
+      <div class="pay-form active" id="form-card">
+        <label>Card Number</label>
+        <input type="text" id="card-number" placeholder="4242 4242 4242 4242" maxlength="19" />
+        <div class="form-row">
+          <div>
+            <label>Expiry</label>
+            <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5" />
+          </div>
+          <div>
+            <label>CVV</label>
+            <input type="password" id="card-cvv" placeholder="123" maxlength="4" />
+          </div>
+        </div>
+        <label>Name on Card</label>
+        <input type="text" id="card-name" placeholder="Alex Rivera" />
+      </div>
+
+      <!-- UPI form -->
+      <div class="pay-form" id="form-upi">
+        <label>UPI ID</label>
+        <input type="text" id="upi-id" placeholder="yourname@upi" />
+        <p class="hint">You will receive a collect request on your UPI app</p>
+      </div>
+
+      <!-- Cash -->
+      <div class="pay-form" id="form-cash">
+        <div class="cash-note">
+          <p>Pay cash when your order arrives at the table.</p>
+          <p class="hint">Staff will confirm payment on delivery.</p>
+        </div>
+      </div>
+
+      <button class="btn-primary full" id="btn-confirm-pay">
+        <span id="pay-btn-text">Pay $0.00</span>
+      </button>
+      <div class="secure-badge">🔒 Secured • Demo mode (no real charge)</div>
+    </div>
+  </div>
+
+  <!-- ========== PAYMENT PROCESSING ========== -->
+  <div id="page-processing" class="page">
+    <div class="processing-card">
+      <div class="spinner"></div>
+      <h2>Processing Payment…</h2>
+      <p class="muted">Please wait, do not close this window</p>
+    </div>
+  </div>
+
+  <!-- ========== PAYMENT SUCCESS ========== -->
+  <div id="page-success" class="page">
+    <div class="success-card">
+      <div class="success-icon">✓</div>
+      <h1>Payment Successful!</h1>
+      <p>Your order has been sent to the kitchen.</p>
+      <div class="order-summary" id="success-summary"></div>
+      <p class="success-note">We'll bring it to your table shortly.</p>
+      <button class="btn-primary" id="btn-back-menu">Back to Menu</button>
+    </div>
+  </div>
+
+  <!-- ========== ADMIN LOGIN ========== -->
+  <div id="page-admin-login" class="page">
+    <div class="admin-login-card">
+      <div class="logo center">
+        <span class="logo-icon">🍕</span>
+        <span class="logo-text">Downtown <strong>Pizza</strong></span>
+      </div>
+      <h2>Admin Panel</h2>
+      <p class="muted">Staff access only</p>
+      <form id="admin-login-form">
+        <label>Email</label>
+        <input type="email" id="admin-email" value="admin@downtownpizza.com" required />
+        <label>Password</label>
+        <input type="password" id="admin-password" value="admin123" required />
+        <button type="submit" class="btn-primary full">Login as Admin</button>
+      </form>
+      <button class="btn-ghost full" id="btn-back-landing">← Back to customer</button>
+    </div>
+  </div>
+
+  <!-- ========== ADMIN DASHBOARD ========== -->
+  <div id="page-admin" class="page">
+    <header class="topbar admin-topbar">
+      <div class="logo">
+        <span class="logo-icon">🍕</span>
+        <span class="logo-text">Downtown <strong>Pizza</strong> <span class="admin-tag">Admin</span></span>
+      </div>
+      <div class="admin-actions">
+        <span class="live-dot" id="live-indicator">● Live</span>
+        <button class="btn-ghost small" id="btn-refresh-admin">Refresh</button>
+        <button class="btn-ghost small" id="btn-admin-logout">Logout</button>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-label">Active Users</span>
+          <span class="stat-value" id="stat-users">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Pending Orders</span>
+          <span class="stat-value" id="stat-pending">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Paid Today</span>
+          <span class="stat-value" id="stat-paid">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Revenue</span>
+          <span class="stat-value" id="stat-revenue">$0</span>
+        </div>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-panel="orders">Orders</button>
+        <button class="admin-tab" data-panel="users">Logged-in Users</button>
+        <button class="admin-tab" data-panel="payments">Payments</button>
+        <button class="admin-tab" data-panel="tables">Tables QR</button>
+      </div>
+
+      <div class="admin-panel active" id="panel-orders">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Table</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Pay Method</th>
+                <th>Status</th>
+                <th>Time</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="panel-users">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Table</th>
+                <th>Login Status</th>
+                <th>Last Active</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="panel-payments">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Payment ID</th>
+                <th>Order ID</th>
+                <th>Table</th>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="payments-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="panel-tables">
+        <p class="panel-hint">Print these QR codes and place on each table. Scanning opens the order page for that table.</p>
+        <div class="admin-qr-grid" id="admin-qr-grid"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
